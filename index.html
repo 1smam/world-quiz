@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlagPulse — World Flags Quiz (197 Countries)</title>
+  <meta name="description" content="Kuis 197 bendera dunia terinspirasi dari Sporcle dengan filter sisa bendera, dark mode, alias Inggris & Indonesia, hint, dan Retry Missed." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 21V4" />
+              <path d="M4 5h12l-2.5 4L16 13H4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">FlagPulse</h1>
+            <p class="brand-subtitle">World Flags Quiz &middot; 197 Countries</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="segmented" role="group" aria-label="Quiz Mode">
+            <button type="button" class="seg-btn active" data-mode="classic">Classic</button>
+            <button type="button" class="seg-btn" data-mode="practice">Practice</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Flag Order">
+            <button type="button" class="seg-btn active" data-order="shuffled">Shuffled</button>
+            <button type="button" class="seg-btn" data-order="alpha">A&ndash;Z</button>
+          </div>
+
+          <button type="button" id="btn-stats" class="icon-btn" title="Statistik & Rekor Pribadi" aria-label="Stats">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" />
+            </svg>
+          </button>
+
+          <button type="button" id="btn-sound" class="icon-btn" title="Suara" aria-label="Toggle Sound" aria-pressed="true">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+
+          <button type="button" id="btn-theme" class="icon-btn" title="Ganti Tema Terang/Gelap" aria-label="Toggle Theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Region Pills -->
+      <div class="container region-strip" role="tablist" aria-label="Pilih Kawasan">
+        <button type="button" class="region-pill active" data-region="All">World <span class="pill-count">197</span></button>
+        <button type="button" class="region-pill" data-region="Africa">Africa <span class="pill-count">54</span></button>
+        <button type="button" class="region-pill" data-region="Asia">Asia <span class="pill-count">49</span></button>
+        <button type="button" class="region-pill" data-region="Europe">Europe <span class="pill-count">45</span></button>
+        <button type="button" class="region-pill" data-region="North America">N. America <span class="pill-count">23</span></button>
+        <button type="button" class="region-pill" data-region="South America">S. America <span class="pill-count">12</span></button>
+        <button type="button" class="region-pill" data-region="Oceania">Oceania <span class="pill-count">14</span></button>
+      </div>
+    </header>
+
+    <!-- Sticky Quiz Control HUD -->
+    <div class="sticky-hud" id="sticky-hud">
+      <div class="container hud-inner">
+        <div class="input-cluster">
+          <button type="button" id="btn-start" class="btn btn-primary btn-start">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            Start Quiz
+          </button>
+
+          <div class="answer-box" id="answer-box">
+            <svg class="answer-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              id="answer-input"
+              class="answer-input"
+              placeholder="Ketik nama negara (Inggris / Indonesia)..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-label="Country name answer"
+            />
+            <span id="feedback-badge" class="feedback-badge" aria-live="polite" hidden></span>
+          </div>
+
+          <div class="focus-nav" id="focus-nav" aria-label="Navigasi bendera fokus">
+            <button type="button" id="btn-prev" class="mini-btn" title="Bendera belum terjawab sebelumnya">&larr;</button>
+            <button type="button" id="btn-next" class="mini-btn" title="Bendera belum terjawab berikutnya">&rarr;</button>
+            <button type="button" id="btn-hint" class="mini-btn mini-btn-hint" title="Tampilkan petunjuk untuk bendera terpilih">Hint</button>
+          </div>
+        </div>
+
+        <div class="hud-stats">
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <span class="stat-value mono"><strong id="hud-score">0</strong><span class="stat-muted"> / <span id="hud-total">197</span></span></span>
+          </div>
+
+          <div class="stat-box stat-pct-box">
+            <span class="stat-label">Accuracy</span>
+            <span class="stat-value mono" id="hud-pct">0%</span>
+          </div>
+
+          <div class="stat-box">
+            <span class="stat-label" id="hud-timer-label">Time</span>
+            <span class="stat-value mono timer-value" id="hud-timer">18:00</span>
+          </div>
+
+          <div class="hud-btns">
+            <button type="button" id="btn-pause" class="btn btn-secondary" disabled>Pause</button>
+            <button type="button" id="btn-give-up" class="btn btn-danger" disabled>Give Up</button>
+            <button type="button" id="btn-restart" class="btn btn-secondary" hidden>Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="container main-content">
+      <!-- Subset Banner (shown during Retry Missed) -->
+      <div id="subset-banner" class="subset-banner" hidden>
+        <span id="subset-banner-text">Mode Retry Missed: mengulang bendera yang terlewat.</span>
+        <button type="button" id="btn-exit-subset" class="link-btn">Kembali ke daftar penuh</button>
+      </div>
+
+      <!-- Hint Banner -->
+      <div id="hint-banner" class="hint-banner" hidden aria-live="polite">
+        <span id="hint-banner-text"></span>
+        <button type="button" id="btn-close-hint" class="link-btn" aria-label="Tutup petunjuk">Tutup</button>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter Bendera">
+          <button type="button" class="filter-tab active" data-filter="all">All <span id="count-all" class="tab-count">197</span></button>
+          <button type="button" class="filter-tab" data-filter="remaining">Remaining <span id="count-remaining" class="tab-count">197</span></button>
+          <button type="button" class="filter-tab" data-filter="solved">Solved <span id="count-solved" class="tab-count">0</span></button>
+          <button type="button" class="filter-tab" data-filter="missed" id="tab-missed" hidden>Missed <span id="count-missed" class="tab-count">0</span></button>
+        </div>
+
+        <p class="toolbar-tip">
+          Tip: Jawaban otomatis terisi tanpa tekan <strong>Enter</strong>. Klik bendera mana saja untuk memakai <strong>Hint</strong>.
+        </p>
+      </div>
+
+      <!-- Flag Grid Wrapper -->
+      <div class="grid-wrapper" id="grid-wrapper">
+        <div id="flag-grid" class="flag-grid" role="list" aria-label="Daftar bendera negara"></div>
+
+        <div id="empty-filter" class="empty-filter" hidden>
+          <p>Tidak ada bendera di filter ini.</p>
+        </div>
+
+        <div id="pause-overlay" class="pause-overlay" hidden>
+          <div class="pause-card">
+            <h2>Permainan Dijeda</h2>
+            <p>Bendera disembunyikan sementara agar waktu tetap adil.</p>
+            <button type="button" id="btn-resume" class="btn btn-primary">Lanjutkan (Resume)</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p><strong>FlagPulse</strong> &mdash; Terinspirasi dari Sporcle <em>Flags of the World</em>, dibangun dengan workflow Reference Analysis &rarr; PRD &rarr; Architecture &rarr; Automated Tests.</p>
+        <p class="footer-note">Bendera SVG via FlagCDN dengan fallback otomatis ke Emoji Unicode &amp; kode ISO.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Results Modal -->
+  <div id="results-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="results-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="results-badge" class="best-badge" hidden>New Personal Best!</span>
+          <h2 id="results-title">Ronde Selesai</h2>
+          <p id="results-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button type="button" id="btn-close-results" class="icon-btn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="results-kpis">
+        <div class="kpi">
+          <span class="kpi-label">Score</span>
+          <span class="kpi-value mono" id="res-score">0 / 197</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Accuracy</span>
+          <span class="kpi-value mono" id="res-pct">0%</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Time Used</span>
+          <span class="kpi-value mono" id="res-time">00:00</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Hints</span>
+          <span class="kpi-value mono" id="res-hints">0</span>
+        </div>
+      </div>
+
+      <div id="res-breakdown" class="breakdown-section"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-review-board" class="btn btn-secondary">Review Board</button>
+        <button type="button" id="btn-retry-missed" class="btn btn-warning" hidden>Retry Missed (0)</button>
+        <button type="button" id="btn-modal-play-again" class="btn btn-primary">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="stats-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="stats-title">Statistik &amp; Rekor Pribadi</h2>
+          <p class="modal-subtitle">Tersimpan otomatis di browser Anda (localStorage).</p>
+        </div>
+        <button type="button" id="btn-close-stats" class="icon-btn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="stats-section">
+        <h3>Personal Best per Kawasan</h3>
+        <div id="stats-bests" class="stats-table-wrap"></div>
+      </div>
+
+      <div class="stats-section">
+        <h3>Riwayat 10 Ronde Terakhir</h3>
+        <div id="stats-history" class="stats-table-wrap"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-reset-stats" class="btn btn-danger">Reset Stats</button>
+        <button type="button" id="btn-done-stats" class="btn btn-primary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
