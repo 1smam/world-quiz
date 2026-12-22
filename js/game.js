@@ -19,7 +19,7 @@ function shuffleArray(items) {
   return arr;
 }
 
-function computeSubsetDuration(count) {
+export function computeSubsetDuration(count) {
   return Math.max(60, Math.min(18 * 60, Math.ceil(count * 8)));
 }
 
@@ -258,6 +258,7 @@ export function createGameEngine({
     }
 
     return {
+      gameType: "flags",
       score,
       total,
       pct,

@@ -1,5 +1,6 @@
 import { COUNTRIES, codeToFlagEmoji } from "./countries.js";
 import { createGameEngine } from "./game.js";
+import { createMapController } from "./map-app.js";
 import {
   setSoundEnabled,
   playCorrect,
@@ -19,6 +20,8 @@ const countryByCode = new Map(COUNTRIES.map((c) => [c.code, c]));
 
 const els = {
   html: document.documentElement,
+  gameBtns: [...document.querySelectorAll("[data-game]")],
+  flagsSection: document.getElementById("flags-section"),
   regionPills: [...document.querySelectorAll(".region-pill")],
   modeBtns: [...document.querySelectorAll("[data-mode]")],
   orderBtns: [...document.querySelectorAll("[data-order]")],
@@ -92,6 +95,7 @@ const els = {
 };
 
 let prefs = loadPrefs();
+let currentGame = prefs.gameType === "map" ? "map" : "flags";
 let currentRegion = "All";
 let currentMode = "classic";
 let currentOrder = "shuffled";
@@ -101,6 +105,28 @@ let timerId = null;
 let feedbackTimeoutId = null;
 let lastSummary = null;
 let hasRecordedCurrentRun = false;
+let worldMapPromise = null;
+
+function loadWorldMap() {
+  if (!worldMapPromise) {
+    worldMapPromise = import("../data/world-map.js").then((mod) => mod.WORLD_MAP);
+  }
+  return worldMapPromise;
+}
+
+const mapController = createMapController({
+  getSettings: () => ({
+    region: currentRegion,
+    mode: currentMode,
+    order: currentOrder,
+  }),
+  loadWorldMap,
+  onFinished: (summary) => {
+    lastSummary = summary;
+    const { isNewBest } = recordRun(summary);
+    openResultsModal(summary, isNewBest);
+  },
+});
 
 const cardMap = new Map();
 
@@ -115,8 +141,8 @@ function applyTheme(theme) {
   prefs.theme = theme === "dark" ? "dark" : "light";
   els.html.setAttribute("data-theme", prefs.theme);
   const isDark = prefs.theme === "dark";
-  els.iconSun.hidden = isDark;
-  els.iconMoon.hidden = !isDark;
+  els.iconSun.toggleAttribute("hidden", isDark);
+  els.iconMoon.toggleAttribute("hidden", !isDark);
   savePrefs(prefs);
 }
 
@@ -124,8 +150,8 @@ function applySound(enabled) {
   prefs.sound = Boolean(enabled);
   setSoundEnabled(prefs.sound);
   els.btnSound.setAttribute("aria-pressed", String(prefs.sound));
-  els.iconSoundOn.hidden = !prefs.sound;
-  els.iconSoundOff.hidden = prefs.sound;
+  els.iconSoundOn.toggleAttribute("hidden", !prefs.sound);
+  els.iconSoundOff.toggleAttribute("hidden", prefs.sound);
   savePrefs(prefs);
 }
 
@@ -368,6 +394,11 @@ function updateHud() {
 }
 
 function setActiveOptionButtons() {
+  for (const btn of els.gameBtns) {
+    const active = btn.dataset.game === currentGame;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  }
   for (const pill of els.regionPills) {
     pill.classList.toggle("active", pill.dataset.region === currentRegion);
   }
@@ -449,16 +480,26 @@ function handleFinished() {
 
 function openResultsModal(summary, isNewBest) {
   els.resultsBadge.hidden = !isNewBest;
+  const isMap = summary.gameType === "map";
+  const noun = isMap ? "negara" : "bendera";
 
   if (summary.endReason === "completed") {
-    els.resultsTitle.textContent = "Luar Biasa! Semua Benar!";
-    els.resultsSubtitle.textContent = `Anda menaklukkan ${summary.total} bendera dalam ${formatTime(summary.elapsedSeconds)}.`;
+    els.resultsTitle.textContent = "Luar Biasa! Semua Selesai!";
+    if (isMap) {
+      els.resultsSubtitle.textContent = `Anda menemukan ${summary.score}/${summary.total} ${noun} dalam ${formatTime(summary.elapsedSeconds)} (${summary.firstTryCount} benar di percobaan pertama).`;
+    } else {
+      els.resultsSubtitle.textContent = `Anda menaklukkan ${summary.total} ${noun} dalam ${formatTime(summary.elapsedSeconds)}.`;
+    }
   } else if (summary.endReason === "timeout") {
     els.resultsTitle.textContent = "Waktu Habis!";
-    els.resultsSubtitle.textContent = `Anda berhasil menebak ${summary.score} dari ${summary.total} bendera.`;
+    els.resultsSubtitle.textContent = isMap
+      ? `Anda menemukan ${summary.score} dari ${summary.total} ${noun} (${summary.firstTryCount} benar di percobaan pertama).`
+      : `Anda berhasil menebak ${summary.score} dari ${summary.total} ${noun}.`;
   } else {
     els.resultsTitle.textContent = "Ronde Diakhiri";
-    els.resultsSubtitle.textContent = `Semua jawaban yang terlewat sudah dibuka di papan.`;
+    els.resultsSubtitle.textContent = isMap
+      ? `${summary.firstTryCount} benar di percobaan pertama. Klik negara mana saja di peta untuk belajar.`
+      : `Semua jawaban yang terlewat sudah dibuka di papan.`;
   }
 
   els.resScore.textContent = `${summary.score} / ${summary.total}`;
@@ -519,10 +560,12 @@ function renderStatsModal() {
   } else {
     const table = document.createElement("table");
     table.className = "stats-table";
-    table.innerHTML = `<thead><tr><th>Kawasan</th><th>Mode</th><th>Skor Terbaik</th><th>Waktu</th></tr></thead>`;
+    table.innerHTML = `<thead><tr><th>Game</th><th>Kawasan</th><th>Mode</th><th>Skor Terbaik</th><th>Waktu</th></tr></thead>`;
     const tbody = document.createElement("tbody");
     for (const entry of bestEntries) {
       const tr = document.createElement("tr");
+      const tdGame = document.createElement("td");
+      tdGame.textContent = entry.gameType === "map" ? "Peta" : "Bendera";
       const labelRegion = entry.region === "All" ? "World" : entry.region;
       const tdRegion = document.createElement("td");
       tdRegion.textContent = labelRegion;
@@ -534,7 +577,7 @@ function renderStatsModal() {
       const tdTime = document.createElement("td");
       tdTime.className = "mono";
       tdTime.textContent = formatTime(entry.bestTimeSeconds);
-      tr.append(tdRegion, tdMode, tdScore, tdTime);
+      tr.append(tdGame, tdRegion, tdMode, tdScore, tdTime);
       tbody.append(tr);
     }
     table.append(tbody);
@@ -550,10 +593,12 @@ function renderStatsModal() {
   } else {
     const table = document.createElement("table");
     table.className = "stats-table";
-    table.innerHTML = `<thead><tr><th>Kawasan</th><th>Skor</th><th>Waktu</th><th>Status</th></tr></thead>`;
+    table.innerHTML = `<thead><tr><th>Game</th><th>Kawasan</th><th>Skor</th><th>Waktu</th><th>Status</th></tr></thead>`;
     const tbody = document.createElement("tbody");
     for (const run of stats.history) {
       const tr = document.createElement("tr");
+      const tdGame = document.createElement("td");
+      tdGame.textContent = run.gameType === "map" ? "Peta" : "Bendera";
       const tdRegion = document.createElement("td");
       tdRegion.textContent = `${run.region === "All" ? "World" : run.region} (${run.mode})`;
       const tdScore = document.createElement("td");
@@ -569,7 +614,7 @@ function renderStatsModal() {
           : run.endReason === "timeout"
           ? "Waktu Habis"
           : "Give Up";
-      tr.append(tdRegion, tdScore, tdTime, tdReason);
+      tr.append(tdGame, tdRegion, tdScore, tdTime, tdReason);
       tbody.append(tr);
     }
     table.append(tbody);
@@ -635,18 +680,29 @@ els.btnGiveUp.addEventListener("click", () => {
 });
 
 els.btnRestart.addEventListener("click", () => initGame());
-els.btnModalPlayAgain.addEventListener("click", () => initGame());
+els.btnModalPlayAgain.addEventListener("click", () => {
+  els.resultsModal.hidden = true;
+  if (currentGame === "map") mapController.init();
+  else initGame();
+});
 els.btnExitSubset.addEventListener("click", () => initGame());
 
 els.btnRetryMissed.addEventListener("click", () => {
-  if (lastSummary && lastSummary.missedCodes.length > 0) {
+  if (!lastSummary || lastSummary.missedCodes.length === 0) return;
+  els.resultsModal.hidden = true;
+  if (lastSummary.gameType === "map") {
+    mapController.init({ customCodes: lastSummary.missedCodes });
+  } else {
     initGame({ customCodes: lastSummary.missedCodes });
   }
 });
 
 els.btnReviewBoard.addEventListener("click", () => {
   els.resultsModal.hidden = true;
-  if (lastSummary && lastSummary.missedCodes.length > 0) {
+  if (!lastSummary) return;
+  if (lastSummary.gameType === "map") {
+    mapController.reviewMissed();
+  } else if (lastSummary.missedCodes.length > 0) {
     currentFilter = "missed";
     setActiveOptionButtons();
     applyFilter();
@@ -685,24 +741,58 @@ els.btnCloseHint.addEventListener("click", () => {
   els.hintBanner.hidden = true;
 });
 
+function switchGame(nextGame) {
+  if (nextGame === currentGame) return;
+  currentGame = nextGame === "map" ? "map" : "flags";
+  prefs.gameType = currentGame;
+  savePrefs(prefs);
+  els.resultsModal.hidden = true;
+  setActiveOptionButtons();
+
+  if (currentGame === "map") {
+    stopTimer();
+    els.flagsSection.hidden = true;
+    mapController.show();
+  } else {
+    mapController.hide();
+    els.flagsSection.hidden = false;
+    initGame();
+  }
+}
+
+function reinitActiveGame() {
+  if (currentGame === "map") {
+    setActiveOptionButtons();
+    mapController.init();
+  } else {
+    initGame();
+  }
+}
+
+for (const btn of els.gameBtns) {
+  btn.addEventListener("click", () => {
+    switchGame(btn.dataset.game);
+  });
+}
+
 for (const pill of els.regionPills) {
   pill.addEventListener("click", () => {
     currentRegion = pill.dataset.region;
-    initGame();
+    reinitActiveGame();
   });
 }
 
 for (const btn of els.modeBtns) {
   btn.addEventListener("click", () => {
     currentMode = btn.dataset.mode;
-    initGame();
+    reinitActiveGame();
   });
 }
 
 for (const btn of els.orderBtns) {
   btn.addEventListener("click", () => {
     currentOrder = btn.dataset.order;
-    initGame();
+    reinitActiveGame();
   });
 }
 
@@ -746,31 +836,49 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
+  if (event.key === "Escape") {
+    if (!els.resultsModal.hidden) {
+      els.resultsModal.hidden = true;
+      return;
+    }
+    if (!els.statsModal.hidden) {
+      els.statsModal.hidden = true;
+      return;
+    }
 
-  if (!els.resultsModal.hidden) {
-    els.resultsModal.hidden = true;
+    if (currentGame === "map") {
+      mapController.handleEscape();
+      return;
+    }
+
+    const state = engine.getState();
+    if (state.status === "playing") {
+      engine.pause();
+      stopTimer();
+      updateHud();
+    } else if (state.status === "paused") {
+      engine.resume();
+      ensureTimerRunning();
+      updateHud();
+      els.answerInput.focus();
+    }
     return;
   }
-  if (!els.statsModal.hidden) {
-    els.statsModal.hidden = true;
-    return;
-  }
 
-  const state = engine.getState();
-  if (state.status === "playing") {
-    engine.pause();
-    stopTimer();
-    updateHud();
-  } else if (state.status === "paused") {
-    engine.resume();
-    ensureTimerRunning();
-    updateHud();
-    els.answerInput.focus();
+  if (currentGame === "map") {
+    mapController.handleKeydown(event);
   }
 });
 
 // Boot
 applyTheme(prefs.theme);
 applySound(prefs.sound);
-initGame();
+setActiveOptionButtons();
+if (currentGame === "map") {
+  els.flagsSection.hidden = true;
+  initGame();
+  mapController.show();
+} else {
+  els.flagsSection.hidden = false;
+  initGame();
+}

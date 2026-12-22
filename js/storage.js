@@ -10,6 +10,7 @@ const DEFAULT_STATS = {
 const DEFAULT_PREFS = {
   theme: "light",
   sound: true,
+  gameType: "flags",
 };
 
 function safeRead(key, fallback) {
@@ -36,6 +37,7 @@ export function loadPrefs() {
   return {
     theme: saved.theme === "dark" ? "dark" : "light",
     sound: saved.sound !== false,
+    gameType: saved.gameType === "map" ? "map" : "flags",
   };
 }
 
@@ -43,6 +45,7 @@ export function savePrefs(prefs) {
   safeWrite(PREFS_KEY, {
     theme: prefs.theme === "dark" ? "dark" : "light",
     sound: prefs.sound !== false,
+    gameType: prefs.gameType === "map" ? "map" : "flags",
   });
 }
 
@@ -63,19 +66,17 @@ export function recordRun(summary) {
   }
 
   const stats = loadStats();
-  const key = `${summary.region}:${summary.mode}`;
+  const gameType = summary.gameType === "map" ? "map" : "flags";
+  const key =
+    gameType === "map"
+      ? `map:${summary.region}:${summary.mode}`
+      : `${summary.region}:${summary.mode}`;
   const prev = stats.personalBests[key];
 
   let isNewBest = false;
   if (!prev) {
     isNewBest = summary.score > 0;
   } else if (summary.score > prev.bestScore) {
-    isNewBest = true;
-  } else if (
-    summary.score === prev.bestScore &&
-    summary.score === summary.total &&
-    summary.elapsedSeconds < prev.bestTimeSeconds
-  ) {
     isNewBest = true;
   } else if (
     summary.score === prev.bestScore &&
@@ -87,6 +88,7 @@ export function recordRun(summary) {
 
   if (isNewBest) {
     stats.personalBests[key] = {
+      gameType,
       region: summary.region,
       mode: summary.mode,
       bestScore: summary.score,
@@ -98,6 +100,7 @@ export function recordRun(summary) {
   }
 
   stats.history.unshift({
+    gameType,
     region: summary.region,
     mode: summary.mode,
     score: summary.score,

@@ -24,11 +24,16 @@
           </div>
           <div>
             <h1 class="brand-title">FlagPulse</h1>
-            <p class="brand-subtitle">World Flags Quiz &middot; 197 Countries</p>
+            <p class="brand-subtitle">Flags &amp; Map Quiz &middot; 197 Countries</p>
           </div>
         </div>
 
         <div class="header-actions">
+          <div class="segmented segmented-game" role="tablist" aria-label="Pilih Permainan">
+            <button type="button" class="seg-btn active" data-game="flags" role="tab" aria-selected="true">Tebak Bendera</button>
+            <button type="button" class="seg-btn" data-game="map" role="tab" aria-selected="false">Tebak Peta</button>
+          </div>
+
           <div class="segmented" role="group" aria-label="Quiz Mode">
             <button type="button" class="seg-btn active" data-mode="classic">Classic</button>
             <button type="button" class="seg-btn" data-mode="practice">Practice</button>
@@ -82,6 +87,8 @@
       </div>
     </header>
 
+    <!-- FLAGS SECTION -->
+    <section id="flags-section">
     <!-- Sticky Quiz Control HUD -->
     <div class="sticky-hud" id="sticky-hud">
       <div class="container hud-inner">
@@ -191,6 +198,117 @@
         </div>
       </div>
     </main>
+    </section>
+
+    <!-- MAP SECTION -->
+    <section id="map-section" hidden>
+      <div class="sticky-hud map-sticky-hud">
+        <div class="container hud-inner map-hud-inner">
+          <div class="map-prompt-cluster">
+            <button type="button" id="map-btn-start" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              Start Quiz
+            </button>
+
+            <div class="map-prompt-card">
+              <div class="map-prompt-text">
+                <span class="map-prompt-label" id="map-prompt-label">Siap bermain?</span>
+                <strong class="map-prompt-name" id="map-prompt-name">Temukan 197 negara di peta</strong>
+              </div>
+              <div class="attempt-dots" id="map-attempt-dots" aria-label="Sisa percobaan">
+                <span class="attempt-dot" hidden></span>
+                <span class="attempt-dot" hidden></span>
+                <span class="attempt-dot" hidden></span>
+              </div>
+              <span class="map-hint-chip" id="map-hint-region-chip" hidden></span>
+            </div>
+
+            <div class="map-action-btns">
+              <button type="button" id="map-btn-hint" class="mini-btn mini-btn-hint" hidden title="Petunjuk kawasan &amp; zoom (H)">Hint <kbd>H</kbd></button>
+              <button type="button" id="map-btn-skip" class="mini-btn" hidden title="Lewati ke akhir antrean (S)">Skip <kbd>S</kbd></button>
+            </div>
+          </div>
+
+          <div class="hud-stats">
+            <div class="stat-box">
+              <span class="stat-label">Score</span>
+              <span class="stat-value mono"><strong id="map-hud-score">0</strong><span class="stat-muted"> / <span id="map-hud-total">197</span></span></span>
+            </div>
+
+            <div class="stat-box stat-pct-box">
+              <span class="stat-label">Accuracy</span>
+              <span class="stat-value mono" id="map-hud-pct">0%</span>
+            </div>
+
+            <div class="stat-box">
+              <span class="stat-label" id="map-hud-timer-label">Time</span>
+              <span class="stat-value mono timer-value" id="map-hud-timer">18:00</span>
+            </div>
+
+            <div class="hud-btns">
+              <button type="button" id="map-btn-pause" class="btn btn-secondary" disabled>Pause</button>
+              <button type="button" id="map-btn-give-up" class="btn btn-danger" disabled>Give Up</button>
+              <button type="button" id="map-btn-restart" class="btn btn-secondary" hidden>Play Again</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="map-progress-fill"></div>
+        </div>
+      </div>
+
+      <main class="container main-content map-main-content">
+        <div id="map-subset-banner" class="subset-banner" hidden>
+          <span id="map-subset-banner-text">Mode Retry Missed: mengulang negara yang terlewat.</span>
+          <button type="button" id="map-btn-exit-subset" class="link-btn">Kembali ke daftar penuh</button>
+        </div>
+
+        <div class="map-stage" id="map-stage">
+          <div id="map-canvas" class="map-canvas"></div>
+
+          <div id="map-loading" class="map-loading" hidden>
+            Memuat peta dunia…
+          </div>
+
+          <div id="map-toast" class="map-toast" hidden aria-live="polite"></div>
+
+          <div id="map-learn-card" class="learn-card" hidden>
+            <div class="learn-flag-wrap">
+              <img id="map-learn-flag-img" class="learn-flag-img" alt="" />
+              <span id="map-learn-flag-emoji" class="learn-flag-emoji" hidden></span>
+            </div>
+            <div class="learn-info">
+              <strong id="map-learn-name"></strong>
+              <span id="map-learn-meta"></span>
+            </div>
+            <button type="button" id="map-learn-close" class="icon-btn learn-close-btn" aria-label="Tutup info negara">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="map-controls" aria-label="Kontrol zoom peta">
+            <button type="button" id="map-zoom-in" class="map-ctrl-btn" title="Perbesar">+</button>
+            <button type="button" id="map-zoom-out" class="map-ctrl-btn" title="Perkecil">&minus;</button>
+            <button type="button" id="map-zoom-reset" class="map-ctrl-btn map-ctrl-reset" title="Reset tampilan">Reset</button>
+          </div>
+
+          <div id="map-pause-overlay" class="pause-overlay" hidden>
+            <div class="pause-card">
+              <h2>Permainan Dijeda</h2>
+              <p>Peta disembunyikan sementara agar waktu tetap adil.</p>
+              <button type="button" id="map-btn-resume" class="btn btn-primary">Lanjutkan (Resume)</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="map-caption-tip">
+          Tips: Geser untuk <strong>pan</strong>, scroll/cubit untuk <strong>zoom</strong>. Negara kecil memakai marker lingkaran agar mudah diklik. Pintasan: <strong>H</strong> (Hint) &middot; <strong>S</strong> (Skip) &middot; <strong>Esc</strong> (Pause).
+        </p>
+      </main>
+    </section>
 
     <footer class="site-footer">
       <div class="container footer-inner">

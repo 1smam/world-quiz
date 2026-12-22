@@ -1137,3 +1137,452 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================================
+   v2: Map Quiz, Cross-Hint Panel & Theme Tokens
+   ========================================================= */
+:root {
+  --map-ocean: #dbeafe;
+  --map-land: #f1f5f9;
+  --map-land-stroke: #94a3b8;
+  --map-other: #cbd5e1;
+  --map-hover: #bae6fd;
+}
+
+[data-theme="dark"] {
+  --map-ocean: #0f1d33;
+  --map-land: #24344d;
+  --map-land-stroke: #475569;
+  --map-other: #1a2538;
+  --map-hover: #1e4b73;
+}
+
+.segmented-game {
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+}
+
+.segmented-game .seg-btn {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.segmented-game .seg-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .segmented-game .seg-btn.active {
+  color: #0b1120;
+}
+
+/* Map HUD */
+.map-hud-inner {
+  gap: 12px;
+}
+
+.map-prompt-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 460px;
+  min-width: 0;
+}
+
+.map-prompt-card {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+}
+
+.map-prompt-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.map-prompt-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.map-prompt-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.attempt-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.attempt-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--solved);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.attempt-dot.is-used {
+  background: var(--border-strong);
+  transform: scale(0.8);
+}
+
+.map-hint-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.map-action-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-action-btns kbd {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.65rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.1);
+  margin-left: 3px;
+}
+
+[data-theme="dark"] .map-action-btns kbd {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Map Stage & SVG */
+.map-main-content {
+  padding-top: 14px;
+}
+
+.map-stage {
+  position: relative;
+  width: 100%;
+  height: min(70vh, 640px);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background: var(--map-ocean);
+  box-shadow: var(--shadow-md);
+}
+
+.map-stage.is-paused .map-canvas {
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+.map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.world-map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.world-map-svg.is-interactive {
+  cursor: grab;
+}
+
+.world-map-svg.is-interactive:active {
+  cursor: grabbing;
+}
+
+.map-ocean {
+  fill: var(--map-ocean);
+}
+
+.land-other {
+  fill: var(--map-other);
+  stroke: var(--map-land-stroke);
+  stroke-width: 0.45;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.land {
+  fill: var(--map-land);
+  stroke: var(--map-land-stroke);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.14s ease, opacity 0.2s ease;
+}
+
+.marker {
+  fill: var(--map-land);
+  stroke: var(--map-land-stroke);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.14s ease, opacity 0.2s ease;
+}
+
+.world-map-svg.is-interactive .land:hover,
+.world-map-svg.is-interactive .marker:hover {
+  fill: var(--map-hover);
+  stroke: var(--accent);
+  stroke-width: 1.25;
+  cursor: pointer;
+}
+
+.land.is-dim,
+.marker.is-dim {
+  opacity: 0.35;
+}
+
+.land.is-solved,
+.marker.is-solved {
+  fill: var(--solved) !important;
+  stroke: var(--solved-text);
+}
+
+.land.is-missed,
+.marker.is-missed {
+  fill: var(--missed) !important;
+  stroke: var(--missed-text);
+}
+
+.land.is-target,
+.marker.is-target {
+  fill: var(--accent) !important;
+  stroke: var(--accent-hover);
+  stroke-width: 1.2;
+}
+
+.land.flash-wrong,
+.marker.flash-wrong {
+  animation: mapFlashWrong 0.7s ease;
+}
+
+.land.flash-correct,
+.marker.flash-correct {
+  animation: mapFlashCorrect 0.65s ease;
+}
+
+.target-pulse-ring {
+  fill: none;
+  stroke: var(--missed);
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: ringPulse 1.3s ease-out infinite;
+}
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--map-ocean);
+}
+
+.map-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: fadeSlide 0.18s ease;
+}
+
+.map-toast.is-correct {
+  background: var(--solved);
+  color: #ffffff;
+}
+
+.map-toast.is-wrong {
+  background: var(--warning);
+  color: #0f172a;
+}
+
+.map-toast.is-missed {
+  background: var(--missed);
+  color: #ffffff;
+}
+
+.map-toast.is-info {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.map-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.map-ctrl-btn {
+  width: 38px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+}
+
+.map-ctrl-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.map-ctrl-reset {
+  width: auto;
+  padding: 0 10px;
+  font-size: 0.72rem;
+}
+
+.learn-card {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(10px);
+  max-width: min(340px, calc(100% - 100px));
+}
+
+.learn-flag-wrap {
+  width: 54px;
+  height: 36px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--flag-border);
+  background: var(--surface-alt);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.learn-flag-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.learn-flag-emoji {
+  font-size: 1.6rem;
+}
+
+.learn-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.learn-info strong {
+  font-size: 0.92rem;
+}
+
+.learn-info span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.learn-close-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.map-caption-tip {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@keyframes mapFlashWrong {
+  0%, 100% { fill: var(--map-land); }
+  25%, 65% { fill: var(--missed); }
+}
+
+@keyframes mapFlashCorrect {
+  0% { fill: var(--solved); }
+  50% { fill: #6ee7b7; }
+  100% { fill: var(--solved); }
+}
+
+@keyframes ringPulse {
+  0% { opacity: 0.95; stroke-width: 2.6; }
+  100% { opacity: 0.2; stroke-width: 1.2; }
+}
+
+@media (max-width: 767px) {
+  .map-stage {
+    height: 60vh;
+  }
+  .map-prompt-cluster {
+    flex: 1 1 100%;
+  }
+  .hint-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mini-map-box {
+    width: 100%;
+    height: 160px;
+  }
+  .hint-close-btn {
+    align-self: flex-end;
+  }
+}
