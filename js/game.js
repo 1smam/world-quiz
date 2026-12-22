@@ -56,6 +56,7 @@ export function createGameEngine({
   const activeSet = new Set(activeCodes);
   const solvedSet = new Set();
   const solvedOrder = [];
+  const hintLevels = new Map(); // code -> 1 | 2
   const totalDurationSeconds = isCustomSubset
     ? computeSubsetDuration(activeCodes.length)
     : REGION_DURATIONS[region] ?? 18 * 60;
@@ -223,12 +224,19 @@ export function createGameEngine({
       state.status = "playing";
     }
     state.focusedCode = code;
-    state.hintsUsed += 1;
+
+    const prevLevel = hintLevels.get(code) || 0;
+    const nextLevel = Math.min(2, prevLevel + 1);
+    if (nextLevel > prevLevel) {
+      hintLevels.set(code, nextLevel);
+      state.hintsUsed += 1;
+    }
 
     const country = countryMap.get(code);
     const cleanLen = country.name.replace(/\s+/g, "").length;
     return {
       code,
+      level: nextLevel,
       region: country.region,
       firstLetter: country.name[0].toUpperCase(),
       length: cleanLen,

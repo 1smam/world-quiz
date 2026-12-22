@@ -123,13 +123,22 @@ test("game engine lifecycle: auto-start, duplicate handling, pause/resume, hint,
   assert.equal(engine.tick().changed, true);
   assert.equal(engine.getState().elapsedSeconds, 1);
 
-  // Hint increments hintsUsed and gives metadata
-  const hint = engine.getHint("jp");
-  assert.equal(hint.code, "jp");
-  assert.equal(hint.region, "Asia");
-  assert.equal(hint.firstLetter, "J");
-  assert.equal(hint.length, 5);
+  // Hint increments hintsUsed per level (capped at level 2) and gives metadata
+  const hint1 = engine.getHint("jp");
+  assert.equal(hint1.code, "jp");
+  assert.equal(hint1.level, 1);
+  assert.equal(hint1.region, "Asia");
+  assert.equal(hint1.firstLetter, "J");
+  assert.equal(hint1.length, 5);
   assert.equal(engine.getState().hintsUsed, 1);
+
+  const hint2 = engine.getHint("jp");
+  assert.equal(hint2.level, 2);
+  assert.equal(engine.getState().hintsUsed, 2);
+
+  const hint3 = engine.getHint("jp");
+  assert.equal(hint3.level, 2);
+  assert.equal(engine.getState().hintsUsed, 2);
 
   // Solve remaining two
   assert.equal(engine.submitInput("Jepang").status, "matched");

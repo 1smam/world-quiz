@@ -228,12 +228,16 @@ export function createMapGameEngine({
     }
 
     const target = countryMap.get(queue[0]);
-    if (state.currentHintLevel === 0) {
-      state.currentHintLevel = 1;
+    const nextLevel = Math.min(2, state.currentHintLevel + 1);
+    if (nextLevel > state.currentHintLevel) {
+      state.currentHintLevel = nextLevel;
       state.hintsUsed += 1;
     }
 
-    return { level: 1, code: target.code, region: target.region };
+    if (nextLevel === 1) {
+      return { level: 1, code: target.code };
+    }
+    return { level: 2, code: target.code, region: target.region };
   }
 
   function giveUp() {

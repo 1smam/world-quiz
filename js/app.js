@@ -1,6 +1,7 @@
 import { COUNTRIES, codeToFlagEmoji } from "./countries.js";
 import { createGameEngine } from "./game.js";
 import { createMapController } from "./map-app.js";
+import { createWorldMap } from "./map-render.js";
 import {
   setSoundEnabled,
   playCorrect,
@@ -58,7 +59,11 @@ const els = {
   subsetBannerText: document.getElementById("subset-banner-text"),
   btnExitSubset: document.getElementById("btn-exit-subset"),
   hintBanner: document.getElementById("hint-banner"),
+  hintBannerTitle: document.getElementById("hint-banner-title"),
   hintBannerText: document.getElementById("hint-banner-text"),
+  hintBannerTip: document.getElementById("hint-banner-tip"),
+  flagHintMap: document.getElementById("flag-hint-map"),
+  flagHintLoading: document.getElementById("flag-hint-loading"),
   btnCloseHint: document.getElementById("btn-close-hint"),
 
   countAll: document.getElementById("count-all"),
@@ -106,6 +111,8 @@ let feedbackTimeoutId = null;
 let lastSummary = null;
 let hasRecordedCurrentRun = false;
 let worldMapPromise = null;
+let flagHintMapView = null;
+let activeHintCode = null;
 
 function loadWorldMap() {
   if (!worldMapPromise) {
@@ -417,6 +424,7 @@ function initGame({ customCodes = null } = {}) {
   stopTimer();
   hasRecordedCurrentRun = false;
   lastSummary = null;
+  activeHintCode = null;
   currentFilter = "all";
   els.hintBanner.hidden = true;
   els.resultsModal.hidden = true;
@@ -632,6 +640,10 @@ els.answerInput.addEventListener("input", () => {
     ensureTimerRunning();
     els.answerInput.value = "";
     markCardSolved(result.code, true);
+    if (activeHintCode === result.code) {
+      activeHintCode = null;
+      els.hintBanner.hidden = true;
+    }
     applyFilter();
     updateFocusHighlight();
     updateHud();
@@ -725,6 +737,38 @@ els.btnNext.addEventListener("click", () => {
   els.answerInput.focus();
 });
 
+async function showFlagCrossHint(hint) {
+  activeHintCode = hint.code;
+  els.hintBanner.hidden = false;
+
+  if (hint.level === 1) {
+    els.hintBannerTitle.textContent = "Petunjuk 1 — Lokasi di Peta";
+    els.hintBannerText.textContent = `Kawasan: ${hint.region}`;
+    els.hintBannerTip.hidden = false;
+  } else {
+    els.hintBannerTitle.textContent = "Petunjuk 2 — Lokasi & Huruf Awal";
+    els.hintBannerText.textContent = `Kawasan: ${hint.region} · Diawali huruf "${hint.firstLetter}" · ${hint.length} huruf (${hint.wordCount} kata).`;
+    els.hintBannerTip.hidden = true;
+  }
+
+  try {
+    const worldMapData = await loadWorldMap();
+    if (activeHintCode !== hint.code) return;
+    if (!flagHintMapView) {
+      els.flagHintLoading.hidden = true;
+      flagHintMapView = createWorldMap(els.flagHintMap, worldMapData, {
+        interactive: false,
+      });
+    }
+    flagHintMapView.clearStates();
+    flagHintMapView.setCountryState(hint.code, "target");
+    flagHintMapView.zoomToCountry(hint.code, { minSpan: 160, padding: 0.45, animate: false });
+  } catch {
+    els.flagHintLoading.textContent = "Peta gagal dimuat.";
+    els.flagHintLoading.hidden = false;
+  }
+}
+
 els.btnHint.addEventListener("click", () => {
   const hint = engine.getHint();
   if (!hint) return;
@@ -732,8 +776,7 @@ els.btnHint.addEventListener("click", () => {
   updateFocusHighlight(true);
   updateHud();
   playHint();
-  els.hintBanner.hidden = false;
-  els.hintBannerText.textContent = `Hint: Kawasan ${hint.region} · Diawali huruf "${hint.firstLetter}" · ${hint.length} huruf (${hint.wordCount} kata).`;
+  showFlagCrossHint(hint);
   els.answerInput.focus();
 });
 

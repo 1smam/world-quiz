@@ -60,3 +60,32 @@ Hal-hal yang sering terlewat kalau langsung coding tanpa bedah referensi:
 - **Efek suara Web Audio ringan** (bisa di-mute, tanpa aset MP3 eksternal).
 - **Statistik & Personal Best lokal** via `localStorage`.
 - **Fallback offline bendera:** jika CDN SVG gagal dimuat, kartu otomatis menampilkan emoji bendera + kode ISO.
+
+---
+
+## 5. Referensi 2: Farflung — Learn Countries
+
+**Referensi tambahan:** `https://farflung.game/learn-countries`  
+**Tujuan:** Menambahkan seksi kuis peta (*Tebak Peta*) sekaligus menciptakan *gebrakan* berupa **Cross-Hint** dua arah antara bendera dan peta.
+
+### Core Loop & Mekanik Inti
+1. **Prompt nama negara:** Pemain diberi nama satu negara target.
+2. **Klik di peta dunia tanpa label:** Pemain menggeser (*pan*) dan memperbesar (*zoom*) peta dunia, lalu mengklik wilayah negara yang sesuai.
+3. **Microstates sulit diklik:** Negara kecil (seperti Vatikan, Monako, San Marino, Nauru, Tuvalu, Maladewa) hampir tidak terlihat di zoom dunia.
+
+### Friction & Pain Points di Referensi
+| Pain Point | Dampak | Solusi di FlagPulse |
+|---|---|---|
+| Negara kecil sangat sulit diklik | Salah klik tetangga dan frustrasi | **Marker lingkaran** otomatis untuk negara kecil yang ukurannya menyesuaikan zoom |
+| Klik salah tidak mengajari pemain | Pemain hanya tahu "salah", tidak tahu negara apa yang tadi diklik | Toast umpan balik **menyebutkan nama negara yang salah diklik** |
+| Tidak terhubung dengan kuis bendera | Belajar bendera dan letak geografis terpisah | **Cross-Hint 2 arah**: hint bendera = mini peta lokasi; hint peta = bendera negara |
+| Setelah selesai tidak bisa eksplorasi | Kesempatan belajar pasca-ronde terbuang | **Post-game Learn Mode**: klik negara mana saja setelah selesai untuk melihat bendera, nama, dan kawasan |
+
+### Diferensiasi ("Our Twist" v2)
+- **3 percobaan per negara** sebelum jawaban dibuka (`revealed`) dan di-zoom otomatis untuk dipelajari.
+- **Skip (`S`)** tanpa penalti: memutar negara ke akhir antrean.
+- **Cross-Hint bertingkat:**
+  - Di *Tebak Bendera*: Hint 1 menampilkan **mini locator map** + kawasan; Hint 2 menambahkan huruf awal & panjang nama.
+  - Di *Tebak Peta*: Hint 1 menampilkan **bendera** negara target; Hint 2 menampilkan kawasan + **zoom peta** ke kawasan tersebut.
+- **Peta bebas label & anti-cheat:** tidak ada `<title>`/nama negara di SVG selama ronde berlangsung.
+

@@ -161,10 +161,17 @@
         <button type="button" id="btn-exit-subset" class="link-btn">Kembali ke daftar penuh</button>
       </div>
 
-      <!-- Hint Banner -->
-      <div id="hint-banner" class="hint-banner" hidden aria-live="polite">
-        <span id="hint-banner-text"></span>
-        <button type="button" id="btn-close-hint" class="link-btn" aria-label="Tutup petunjuk">Tutup</button>
+      <!-- Cross-Hint Panel (mini locator map + text) -->
+      <div id="hint-banner" class="hint-panel" hidden aria-live="polite">
+        <div id="flag-hint-map" class="mini-map-box" aria-label="Lokasi negara di peta">
+          <span class="mini-map-loading" id="flag-hint-loading">Memuat peta…</span>
+        </div>
+        <div class="hint-panel-body">
+          <p class="hint-panel-title" id="hint-banner-title">Petunjuk 1 — Lokasi di Peta</p>
+          <p class="hint-banner-text" id="hint-banner-text"></p>
+          <p class="hint-panel-tip" id="hint-banner-tip">Tekan <strong>Hint</strong> lagi untuk petunjuk huruf awal &amp; panjang nama.</p>
+        </div>
+        <button type="button" id="btn-close-hint" class="link-btn hint-close-btn" aria-label="Tutup petunjuk">Tutup</button>
       </div>
 
       <!-- Filter Toolbar -->
@@ -222,11 +229,15 @@
                 <span class="attempt-dot" hidden></span>
                 <span class="attempt-dot" hidden></span>
               </div>
+              <div class="map-hint-flag-wrap" id="map-hint-flag-wrap" hidden title="Petunjuk bendera">
+                <img id="map-hint-flag-img" class="map-hint-flag-img" alt="Petunjuk bendera" />
+                <span id="map-hint-flag-emoji" class="map-hint-flag-emoji" hidden></span>
+              </div>
               <span class="map-hint-chip" id="map-hint-region-chip" hidden></span>
             </div>
 
             <div class="map-action-btns">
-              <button type="button" id="map-btn-hint" class="mini-btn mini-btn-hint" hidden title="Petunjuk kawasan &amp; zoom (H)">Hint <kbd>H</kbd></button>
+              <button type="button" id="map-btn-hint" class="mini-btn mini-btn-hint" hidden title="Petunjuk bendera lalu zoom kawasan (H)">Hint <kbd>H</kbd></button>
               <button type="button" id="map-btn-skip" class="mini-btn" hidden title="Lewati ke akhir antrean (S)">Skip <kbd>S</kbd></button>
             </div>
           </div>

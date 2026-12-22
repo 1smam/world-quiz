@@ -4,16 +4,16 @@ Aplikasi web kuis bendera dunia yang terinspirasi dari [`sporcle.com/games/g/wor
 
 ## Fitur Utama
 
-- **197 Negara lengkap** (193 anggota PBB + Vatican City, Palestine, Kosovo, Taiwan).
+- **Dua mode permainan utama**: **Tebak Bendera** (terinspirasi Sporcle) dan **Tebak Peta** (terinspirasi Farflung *Learn Countries*).
+- **Cross-Hint 2 arah**:
+  - Di **Tebak Bendera**: Hint 1 menampilkan **mini locator map** lokasi negara + kawasan; Hint 2 menambahkan huruf awal & panjang nama.
+  - Di **Tebak Peta**: Hint 1 menampilkan **bendera** negara target; Hint 2 menambahkan label kawasan & **zoom peta** ke kawasan tersebut.
+- **197 Negara lengkap** (193 anggota PBB + Vatican City, Palestine, Kosovo, Taiwan), termasuk marker lingkaran agar negara kecil mudah diklik di peta.
 - **Auto-accept tanpa Enter** dengan alias Bahasa Inggris & Bahasa Indonesia (`USA`, `UK`, `Inggris`, `Jepang`, `Pantai Gading`, `Selandia Baru`, dll.).
-- **Mode ganda**: `Classic` (hitung mundur, 18:00 untuk World) dan `Practice` (tanpa batas waktu).
+- **Aturan Tebak Peta**: 3 percobaan per negara, umpan balik nama negara yang salah diklik, `Skip (S)`, `Hint (H)`, dan **Learn Mode** pasca-ronde (klik negara mana saja untuk melihat bendera & namanya).
 - **Filter kawasan langsung**: `World`, `Africa`, `Asia`, `Europe`, `N. America`, `S. America`, `Oceania`.
-- **Filter grid**: `All`, `Remaining`, `Solved`, dan `Missed` (saat selesai).
-- **Focus & Hint system**: klik bendera untuk fokus, navigasi `←` / `→`, dan tombol `Hint`.
-- **Pause anti-curang** (`Escape` atau tombol `Pause`) dengan efek blur pada grid.
-- **Retry Missed (N)** untuk langsung mengulang bendera yang terlewat saja.
-- **Dark Mode, Efek Suara Web Audio, & Personal Best lokal** (`localStorage`).
-- **Fallback offline bendera**: otomatis memakai emoji bendera + kode ISO jika SVG gagal dimuat.
+- **Mode `Classic` / `Practice`**, urutan `Shuffled` / `A–Z`, **Pause anti-curang** (`Esc`), **Retry Missed (N)**, **Dark Mode**, efek suara Web Audio, dan **Personal Best** lokal per game (`localStorage`).
+- **Peta & bendera cepat**: `data/world-map.js` di-*lazy-load* saat dibutuhkan; bendera SVG memakai fallback emoji Unicode + kode ISO bila offline.
 
 ## Cara Menjalankan
 
@@ -26,10 +26,11 @@ python3 -m http.server 8080
 
 Lalu buka `http://localhost:8080` di browser.
 
-## Menjalankan Unit Tests
+## Menjalankan Unit Tests & Regenerasi Data Peta
 
 ```bash
-node --test tests/game.test.js
+npm test            # Menjalankan seluruh unit test (countries, matcher, game, map-game, world-map)
+npm run build:map   # Opsional: hanya diperlukan jika ingin me-regenerasi data/world-map.js
 ```
 
 ## Peta Dokumentasi Workflow (`docs/`)

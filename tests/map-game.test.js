@@ -75,12 +75,16 @@ test("map game skip, hint levels 1->2 cap, and pause/resume", () => {
   // First target: Argentina (ar)
   assert.equal(engine.getTarget().code, "ar");
   const h1 = engine.getHint();
-  assert.deepEqual(h1, { level: 1, code: "ar", region: "South America" });
+  assert.deepEqual(h1, { level: 1, code: "ar" });
   assert.equal(engine.getState().hintsUsed, 1);
 
   const h2 = engine.getHint();
-  assert.equal(h2.level, 1);
-  assert.equal(engine.getState().hintsUsed, 1);
+  assert.deepEqual(h2, { level: 2, code: "ar", region: "South America" });
+  assert.equal(engine.getState().hintsUsed, 2);
+
+  const h3 = engine.getHint();
+  assert.equal(h3.level, 2);
+  assert.equal(engine.getState().hintsUsed, 2);
 
   // Skip rotates queue and resets hint & attempts
   const skipRes = engine.skip();

@@ -70,6 +70,22 @@ Prinsip utama: **pisahkan logika murni (`countries.js`, `matcher.js`, `game.js`)
 
 ---
 
+## 4b. Map Data Pipeline & Lazy Loading (v2)
+
+Runtime tetap **zero-dependency & tanpa build step**. Paket npm hanya dipakai sekali di waktu build (`devDependencies`):
+
+- **`scripts/build-map.mjs`** (`npm run build:map`): membaca `world-atlas/countries-50m.json`, memetakan 197 negara (termasuk penggabungan *Somaliland → Somalia* dan *N. Cyprus → Cyprus*, serta pencocokan *Kosovo*), memproyeksikan dengan `geoNaturalEarth1().fitWidth(1000, ...)`, memformat path dengan `digits(1)`, dan menyimpan `data/world-map.js` sebagai ES module.
+- **Centroid & bbox poligon terbesar:** untuk negara lintas antimeridian / kepulauan luas (Rusia, AS, Prancis, Fiji, Kiribati), `cx`, `cy`, dan `bbox` dihitung dari poligon terbesar (`geoArea`) agar fitur zoom selalu menyorot wilayah utama.
+- **Lazy loading:** `data/world-map.js` baru di-`import()` dinamis ketika pemain pertama kali membuka tab **Tebak Peta** atau menekan tombol **Hint** di **Tebak Bendera**, lalu hasilnya di-cache.
+
+### Modul Tambahan v2
+- `js/map-game.js` — State machine kuis peta (pure, bebas DOM): `queue`, `attemptsUsed` (max 3), `currentHintLevel` (0/1/2), `firstTryCount`, `skip()`, `guess()`, `getHint()`, `giveUp()`.
+- `js/map-render.js` — Renderer SVG peta dunia reusable (`createWorldMap`), dipakai baik untuk peta interaktif penuh maupun mini locator map non-interaktif di *Tebak Bendera*. Mendukung wheel zoom, drag pan, pinch zoom, marker negara kecil dengan radius kompensasi zoom, dan API `zoomToCountry` / `zoomToCodes` / `flash`.
+- `js/map-app.js` — Controller UI seksi *Tebak Peta* (prompt, dot percobaan, hint bendera, zoom controls, toast umpan balik, learn mode pasca-ronde).
+- `tests/world-map.test.js` & `tests/map-game.test.js` — Pengujian integritas 197 geometri peta dan state machine peta.
+
+---
+
 ## 5. Design Tokens & Layout Responsif
 
 ### Palet Warna

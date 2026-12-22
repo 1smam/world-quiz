@@ -19,6 +19,9 @@ export function createMapController({ getSettings, loadWorldMap, onFinished }) {
     promptLabel: document.getElementById("map-prompt-label"),
     promptName: document.getElementById("map-prompt-name"),
     attemptDots: [...document.querySelectorAll("#map-attempt-dots .attempt-dot")],
+    hintFlagWrap: document.getElementById("map-hint-flag-wrap"),
+    hintFlagImg: document.getElementById("map-hint-flag-img"),
+    hintFlagEmoji: document.getElementById("map-hint-flag-emoji"),
     hintRegionChip: document.getElementById("map-hint-region-chip"),
     btnHint: document.getElementById("map-btn-hint"),
     btnSkip: document.getElementById("map-btn-skip"),
@@ -65,6 +68,11 @@ export function createMapController({ getSettings, loadWorldMap, onFinished }) {
   let isVisible = false;
   let activeCustomCodes = null;
   let hasRecordedRun = false;
+
+  els.hintFlagImg.addEventListener("error", () => {
+    els.hintFlagImg.hidden = true;
+    els.hintFlagEmoji.hidden = false;
+  });
 
   els.learnFlagImg.addEventListener("error", () => {
     els.learnFlagImg.hidden = true;
@@ -190,7 +198,19 @@ export function createMapController({ getSettings, loadWorldMap, onFinished }) {
       dot.hidden = isIdle || isFinished;
     });
 
-    const showRegion = !isIdle && !isFinished && target && state.currentHintLevel >= 1;
+    const showFlag = !isIdle && !isFinished && target && state.currentHintLevel >= 1;
+    if (showFlag) {
+      els.hintFlagImg.hidden = false;
+      els.hintFlagEmoji.hidden = true;
+      els.hintFlagImg.src = `https://flagcdn.com/${target.code}.svg`;
+      els.hintFlagImg.alt = "Petunjuk bendera";
+      els.hintFlagEmoji.textContent = codeToFlagEmoji(target.code);
+      els.hintFlagWrap.hidden = false;
+    } else {
+      els.hintFlagWrap.hidden = true;
+    }
+
+    const showRegion = !isIdle && !isFinished && target && state.currentHintLevel >= 2;
     if (showRegion) {
       els.hintRegionChip.textContent = target.region;
       els.hintRegionChip.hidden = false;
@@ -223,7 +243,7 @@ export function createMapController({ getSettings, loadWorldMap, onFinished }) {
     els.btnStart.hidden = !isIdle;
     els.btnHint.hidden = isIdle || isFinished;
     els.btnSkip.hidden = isIdle || isFinished;
-    els.btnHint.disabled = !isPlaying || state.currentHintLevel >= 1;
+    els.btnHint.disabled = !isPlaying || state.currentHintLevel >= 2;
     els.btnSkip.disabled = !isPlaying || state.queue.length <= 1;
 
     els.btnPause.hidden = isFinished;
@@ -297,9 +317,13 @@ export function createMapController({ getSettings, loadWorldMap, onFinished }) {
     if (!hint) return;
     ensureTimerRunning();
     playHint();
-    const regionCodes = COUNTRIES.filter((c) => c.region === hint.region).map((c) => c.code);
-    mapView.zoomToCodes(regionCodes, { padding: 0.2, minSpan: 100, animate: true });
-    showToast(`Petunjuk: Kawasan ${hint.region}`, "info", 2000);
+    if (hint.level === 1) {
+      showToast("Petunjuk 1: Bendera negara ditampilkan", "info", 1800);
+    } else {
+      const regionCodes = COUNTRIES.filter((c) => c.region === hint.region).map((c) => c.code);
+      mapView.zoomToCodes(regionCodes, { padding: 0.2, minSpan: 100, animate: true });
+      showToast(`Petunjuk 2: Kawasan ${hint.region}`, "info", 2000);
+    }
     updateHud();
   }
 
